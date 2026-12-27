@@ -98,7 +98,7 @@ ApplicationWindow {
                             gradient: Gradient { GradientStop { position: 0; color: "#b5a2ff" } GradientStop { position: 0.5; color: "#765de0" } GradientStop { position: 1; color: "#30245e" } }
                             opacity: 0.9
                             Rectangle { width: 148; height: 66; radius: 74; anchors.centerIn: parent; color: "transparent"; border.color: "#a18bff"; opacity: 0.5; rotation: 35 }
-                            SequentialAnimation on scale { loops: Animation.Infinite; NumberAnimation { to: 1.06; duration: 1800 }; NumberAnimation { to: 1; duration: 1800 } }
+                            SequentialAnimation on scale { loops: Animation.Infinite; NumberAnimation { to: 1.06; duration: 1800 } NumberAnimation { to: 1; duration: 1800 } }
                         }
                     }
                     GridLayout {
@@ -123,8 +123,8 @@ ApplicationWindow {
                                 RowLayout { Layout.fillWidth: true; Text { text: "ТВОЙ ПЛАН"; color: "#858da8"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 2 } Item { Layout.fillWidth: true } Text { text: "Ближайшие задачи"; color: "#f0effa"; font.pixelSize: 16; font.bold: true } }
                                 RowLayout {
                                     Layout.fillWidth: true; spacing: 8
-                                    TextField { id: taskInput; Layout.fillWidth: true; placeholderText: "Добавить новую задачу..."; color: "white"; font.pixelSize: 11; background: Rectangle { radius: 8; color: "#0d1120"; border.color: "#30364d" }; onAccepted: { desk.addTask(text); text = "" } }
-                                    Button { text: "Добавить"; onClicked: { desk.addTask(taskInput.text); taskInput.text = "" }; background: Rectangle { radius: 8; color: "#8069e5" }; contentItem: Text { text: parent.text; color: "white"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter } }
+                                    TextField { id: taskInput; Layout.fillWidth: true; placeholderText: "Добавить новую задачу..."; color: "white"; font.pixelSize: 11; background: Rectangle { radius: 8; color: "#0d1120"; border.color: "#30364d" } onAccepted: { desk.addTask(text); text = "" } }
+                                    Button { text: "Добавить"; onClicked: { desk.addTask(taskInput.text); taskInput.text = "" } background: Rectangle { radius: 8; color: "#8069e5" } contentItem: Text { text: parent.text; color: "white"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter } }
                                 }
                                 ListView {
                                     Layout.fillWidth: true; Layout.fillHeight: true; clip: true; model: desk.tasks; spacing: 3
@@ -149,16 +149,16 @@ ApplicationWindow {
                                     Rectangle { width: 184; height: 184; radius: 92; anchors.centerIn: parent; color: "#111626"; border.width: 2; border.color: "#917aff" }
                                     Column { anchors.centerIn: parent; spacing: 5
                                         Text { text: "ФОКУС"; color: "#ac99ff"; font.pixelSize: 9; font.letterSpacing: 2; anchors.horizontalCenter: parent.horizontalCenter }
-                                        Text { text: { let s=desk.remainingSeconds; return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0") }; color: "#f5f3ff"; font.pixelSize: 37; font.bold: true; anchors.horizontalCenter: parent.horizontalCenter }
+                                        Text { text: { let s=desk.remainingSeconds; return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0") } color: "#f5f3ff"; font.pixelSize: 37; font.bold: true; anchors.horizontalCenter: parent.horizontalCenter }
                                         Text { text: "минут для себя"; color: "#78819b"; font.pixelSize: 9; anchors.horizontalCenter: parent.horizontalCenter }
                                     }
                                 }
                                 RowLayout { Layout.alignment: Qt.AlignHCenter
-                                    Repeater { model: [25,15,5]; delegate: Button { text: modelData+" мин"; onClicked: { root.selectedMinutes=modelData; desk.resetTimer(modelData) }; background: Rectangle { radius: 7; color: root.selectedMinutes===modelData ? "#332951" : "#1c2132"; border.color: root.selectedMinutes===modelData ? "#8069e5" : "#30364b" }; contentItem: Text { text: parent.text; color: "#c9c1ee"; font.pixelSize: 9; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter } } }
+                                    Repeater { model: [25,15,5]; delegate: Button { text: modelData+" мин"; onClicked: { root.selectedMinutes=modelData; desk.resetTimer(modelData) } background: Rectangle { radius: 7; color: root.selectedMinutes===modelData ? "#332951" : "#1c2132"; border.color: root.selectedMinutes===modelData ? "#8069e5" : "#30364b" } contentItem: Text { text: parent.text; color: "#c9c1ee"; font.pixelSize: 9; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter } } }
                                 }
                                 RowLayout { Layout.alignment: Qt.AlignHCenter
-                                    Button { text: desk.running ? "Пауза" : "Продолжить"; onClicked: desk.timerRunning() ? desk.pauseTimer() : desk.resumeTimer(); background: Rectangle { radius: 8; color: "#8069e5" }; contentItem: Text { text: parent.text; color: "white"; font.pixelSize: 10; padding: 7 } }
-                                    Button { text: "Сброс"; onClicked: desk.resetTimer(root.selectedMinutes); background: Rectangle { radius: 8; color: "#252a3b" }; contentItem: Text { text: parent.text; color: "#c8cce0"; font.pixelSize: 10; padding: 7 } }
+                                    Button { text: desk.running ? "Пауза" : "Продолжить"; onClicked: desk.running ? desk.pauseTimer() : desk.resumeTimer(); background: Rectangle { radius: 8; color: "#8069e5" } contentItem: Text { text: parent.text; color: "white"; font.pixelSize: 10; padding: 7 } }
+                                    Button { text: "Сброс"; onClicked: desk.resetTimer(root.selectedMinutes); background: Rectangle { radius: 8; color: "#252a3b" } contentItem: Text { text: parent.text; color: "#c8cce0"; font.pixelSize: 10; padding: 7 } }
                                 }
                             }
                         }
@@ -167,7 +167,7 @@ ApplicationWindow {
                         Layout.fillWidth: true; Layout.preferredHeight: 155; radius: 15; color: "#1d1932"; border.color: "#3a315d"
                         ColumnLayout { anchors.fill: parent; anchors.margins: 20; spacing: 8
                             Text { text: "БЫСТРАЯ МЫСЛЬ"; color: "#a995ff"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 2 }
-                            TextArea { Layout.fillWidth: true; Layout.fillHeight: true; text: desk.note; placeholderText: "Что сейчас у тебя на уме?"; color: "#e9e5ff"; wrapMode: TextEdit.Wrap; font.pixelSize: 12; background: Rectangle { color: "transparent" }; onTextChanged: desk.note = text }
+                            TextArea { Layout.fillWidth: true; Layout.fillHeight: true; text: desk.note; placeholderText: "Что сейчас у тебя на уме?"; color: "#e9e5ff"; wrapMode: TextEdit.Wrap; font.pixelSize: 12; background: Rectangle { color: "transparent" } onTextChanged: desk.note = text }
                             Text { text: "Заметки сохраняются на этом компьютере"; color: "#77728f"; font.pixelSize: 9 }
                         }
                     }
