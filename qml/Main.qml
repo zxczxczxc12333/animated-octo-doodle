@@ -7,13 +7,13 @@ ApplicationWindow {
     id: root
     width: 1440
     height: 920
-    minimumWidth: 1080
-    minimumHeight: 720
+    минimumWidth: 1080
+    минimumHeight: 720
     visible: true
     title: "NOVA Desk"
     color: "#0b0e13"
 
-    property string currentPage: "Overview"
+    property string currentPage: "Обзор"
     property int selectedMinutes: 25
 
     component GlassPanel: Rectangle {
@@ -158,14 +158,14 @@ ApplicationWindow {
                     }
                 }
 
-                Eyebrow { text: "WORKSPACE"; Layout.leftMargin: 10; Layout.bottomMargin: 8 }
+                Eyebrow { text: "РАБОЧЕЕ ПРОСТРАНСТВО"; Layout.leftMargin: 10; Layout.bottomMargin: 8 }
 
                 Repeater {
                     model: [
-                        { name: "Overview", glyph: "⌂" },
-                        { name: "My tasks", glyph: "☷" },
-                        { name: "Notes", glyph: "▤" },
-                        { name: "Focus", glyph: "◷" }
+                        { name: "Обзор", glyph: "⌂" },
+                        { name: "Мои задачи", glyph: "☷" },
+                        { name: "Заметки", glyph: "▤" },
+                        { name: "Фокус", glyph: "◷" }
                     ]
                     delegate: Rectangle {
                         Layout.fillWidth: true
@@ -195,7 +195,7 @@ ApplicationWindow {
                             }
                             Item { Layout.fillWidth: true }
                             Text {
-                                visible: modelData.name === "My tasks" && desk.tasks.filter(t => !t.done).length > 0
+                                visible: modelData.name === "Мои задачи" && desk.tasks.filter(t => !t.done).length > 0
                                 text: desk.tasks.filter(t => !t.done).length
                                 color: "#b5c3d2"
                                 font.pixelSize: 10
@@ -222,7 +222,7 @@ ApplicationWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 5
                         Text {
-                            text: "PERSONAL SPACE"
+                            text: "ЛИЧНОЕ ПРОСТРАНСТВО"
                             color: "#dce3eb"
                             font.family: "Segoe UI"
                             font.pixelSize: 10
@@ -230,7 +230,7 @@ ApplicationWindow {
                             font.letterSpacing: 0.8
                         }
                         Text {
-                            text: "Your work, at your pace."
+                            text: "Работай в своём ритме."
                             color: "#8995a3"
                             font.family: "Segoe UI"
                             font.pixelSize: 10
@@ -316,7 +316,7 @@ ApplicationWindow {
                             spacing: 9
                             Eyebrow { text: Qt.formatDate(new Date(), "dddd  ·  d MMMM yyyy").toUpperCase() }
                             Text {
-                                text: "Make room for good work."
+                                text: "Место для хороших идей."
                                 color: "#f0f3f6"
                                 font.family: "Segoe UI"
                                 font.pixelSize: 31
@@ -324,7 +324,7 @@ ApplicationWindow {
                                 font.letterSpacing: -1.1
                             }
                             Text {
-                                text: "A quieter place to think, plan and get things done."
+                                text: "Спокойное место, чтобы думать, планировать и делать."
                                 color: "#929eaa"
                                 font.family: "Segoe UI"
                                 font.pixelSize: 12
@@ -347,9 +347,9 @@ ApplicationWindow {
                         columnSpacing: 12
                         Repeater {
                             model: [
-                                { label: "OPEN TASKS", value: desk.tasks.filter(t => !t.done).length, note: "Things still in motion" },
-                                { label: "COMPLETED", value: desk.tasks.filter(t => t.done).length, note: "Small wins add up" },
-                                { label: "FOCUS TIME", value: desk.focusMinutes + " min", note: "Time spent with intention" }
+                                { label: "АКТИВНЫЕ ЗАДАЧИ", value: desk.tasks.filter(t => !t.done).length, note: "Ещё предстоит сделать" },
+                                { label: "ВЫПОЛНЕНО", value: desk.tasks.filter(t => t.done).length, note: "Каждый шаг имеет значение" },
+                                { label: "ВРЕМЯ ФОКУСА", value: desk.focusMinutes + " мин", note: "Время на важное" }
                             ]
                             delegate: GlassPanel {
                                 Layout.fillWidth: true
@@ -395,14 +395,14 @@ ApplicationWindow {
                                     ColumnLayout {
                                         spacing: 3
                                         Text {
-                                            text: "Tasks"
+                                            text: "Задачи"
                                             color: "#edf1f5"
                                             font.family: "Segoe UI"
                                             font.pixelSize: 15
                                             font.weight: Font.DemiBold
                                         }
                                         Text {
-                                            text: "Keep the next step visible."
+                                            text: "Держи следующий шаг перед глазами."
                                             color: "#85919e"
                                             font.family: "Segoe UI"
                                             font.pixelSize: 10
@@ -410,7 +410,7 @@ ApplicationWindow {
                                     }
                                     Item { Layout.fillWidth: true }
                                     Text {
-                                        text: desk.tasks.length + " total"
+                                        text: desk.tasks.length + " всего"
                                         color: "#8c98a5"
                                         font.family: "Segoe UI"
                                         font.pixelSize: 10
@@ -423,7 +423,7 @@ ApplicationWindow {
                                         id: taskInput
                                         Layout.fillWidth: true
                                         implicitHeight: 37
-                                        placeholderText: "Add a task..."
+                                        placeholderText: "Добавить задачу..."
                                         color: "#edf1f5"
                                         placeholderTextColor: "#697582"
                                         font.family: "Segoe UI"
@@ -432,7 +432,7 @@ ApplicationWindow {
                                         background: Rectangle {
                                             radius: 9
                                             color: "#7d0e141b"
-                                            border.color: taskInput.activeFocus ? "#71869b" : "#35414e"
+                                            border.color: taskInput.activeФокус ? "#71869b" : "#35414e"
                                         }
                                         onAccepted: {
                                             desk.addTask(text)
@@ -440,13 +440,13 @@ ApplicationWindow {
                                         }
                                     }
                                     Button {
-                                        text: "Add"
+                                        text: "Добавить"
                                         onClicked: {
                                             desk.addTask(taskInput.text)
                                             taskInput.text = ""
                                         }
                                         contentItem: Text {
-                                            text: "Add"
+                                            text: "Добавить"
                                             color: "#101820"
                                             font.family: "Segoe UI"
                                             font.pixelSize: 11
@@ -510,7 +510,7 @@ ApplicationWindow {
                                 }
                                 Text {
                                     visible: desk.tasks.length === 0
-                                    text: "Nothing here yet. Add one small next step."
+                                    text: "Nothing here yet. Добавить one small next step."
                                     color: "#7f8b98"
                                     font.family: "Segoe UI"
                                     font.pixelSize: 10
@@ -531,14 +531,14 @@ ApplicationWindow {
                                     ColumnLayout {
                                         spacing: 3
                                         Text {
-                                            text: "Focus"
+                                            text: "Фокус"
                                             color: "#edf1f5"
                                             font.family: "Segoe UI"
                                             font.pixelSize: 15
                                             font.weight: Font.DemiBold
                                         }
                                         Text {
-                                            text: "One thing at a time."
+                                            text: "По одному делу за раз."
                                             color: "#85919e"
                                             font.family: "Segoe UI"
                                             font.pixelSize: 10
@@ -553,7 +553,7 @@ ApplicationWindow {
                                         height: 24
                                         Text {
                                             anchors.centerIn: parent
-                                            text: desk.running ? "RUNNING" : "READY"
+                                            text: desk.running ? "ИДЁТ" : "ГОТОВ"
                                             color: desk.running ? "#a5d4bd" : "#a6b1bc"
                                             font.family: "Segoe UI"
                                             font.pixelSize: 8
@@ -586,7 +586,7 @@ ApplicationWindow {
                                         anchors.centerIn: parent
                                         spacing: 5
                                         Text {
-                                            text: "TIME TO FOCUS"
+                                            text: "ВРЕМЯ СОСРЕДОТОЧИТЬСЯ"
                                             color: "#9aa9b6"
                                             font.family: "Segoe UI"
                                             font.pixelSize: 8
@@ -596,7 +596,7 @@ ApplicationWindow {
                                         Text {
                                             text: {
                                                 let s = desk.remainingSeconds
-                                                return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")
+                                                return String(Math.floor(s / 60)).padСтарт(2, "0") + ":" + String(s % 60).padСтарт(2, "0")
                                             }
                                             color: "#f0f3f6"
                                             font.family: "Segoe UI"
@@ -605,7 +605,7 @@ ApplicationWindow {
                                             anchors.horizontalCenter: parent.horizontalCenter
                                         }
                                         Text {
-                                            text: "stay with it"
+                                            text: "не отвлекайся"
                                             color: "#8795a2"
                                             font.family: "Segoe UI"
                                             font.pixelSize: 9
@@ -619,7 +619,7 @@ ApplicationWindow {
                                     Repeater {
                                         model: [25, 15, 5]
                                         delegate: Button {
-                                            text: modelData + " min"
+                                            text: modelData + " мин"
                                             onClicked: {
                                                 root.selectedMinutes = modelData
                                                 desk.resetTimer(modelData)
@@ -643,7 +643,7 @@ ApplicationWindow {
                                 RowLayout {
                                     Layout.alignment: Qt.AlignHCenter
                                     Button {
-                                        text: desk.running ? "Pause" : "Start"
+                                        text: desk.running ? "Пауза" : "Старт"
                                         onClicked: desk.running ? desk.pauseTimer() : desk.resumeTimer()
                                         contentItem: Text {
                                             text: parent.text
@@ -660,7 +660,7 @@ ApplicationWindow {
                                         }
                                     }
                                     QuietButton {
-                                        text: "Reset"
+                                        text: "Сброс"
                                         onClicked: desk.resetTimer(root.selectedMinutes)
                                     }
                                 }
@@ -678,7 +678,7 @@ ApplicationWindow {
                             RowLayout {
                                 Layout.fillWidth: true
                                 Text {
-                                    text: "Quick note"
+                                    text: "Быстрая заметка"
                                     color: "#edf1f5"
                                     font.family: "Segoe UI"
                                     font.pixelSize: 14
@@ -686,7 +686,7 @@ ApplicationWindow {
                                 }
                                 Item { Layout.fillWidth: true }
                                 Text {
-                                    text: "SAVED LOCALLY"
+                                    text: "СОХРАНЯЕТСЯ ЛОКАЛЬНО"
                                     color: "#84919e"
                                     font.family: "Segoe UI"
                                     font.pixelSize: 8
@@ -697,7 +697,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 text: desk.note
-                                placeholderText: "Leave a thought here..."
+                                placeholderText: "Запиши сюда свою мысль..."
                                 color: "#dce3e9"
                                 placeholderTextColor: "#697582"
                                 wrapMode: TextEdit.Wrap
@@ -713,7 +713,7 @@ ApplicationWindow {
                     }
 
                     Text {
-                        text: "NOVA DESK  /  A LITTLE MORE SPACE TO THINK"
+                        text: "NOVA DESK  /  БОЛЬШЕ ПРОСТРАНСТВА ДЛЯ МЫСЛЕЙ"
                         color: "#5d6976"
                         font.family: "Segoe UI"
                         font.pixelSize: 8
@@ -735,11 +735,11 @@ ApplicationWindow {
     Dialog {
         id: timerDone
         anchors.centerIn: parent
-        title: "Session complete"
+        title: "Сессия завершена"
         modal: true
         standardButtons: Dialog.Ok
         Text {
-            text: "Good work. You made time for what matters."
+            text: "Отличная работа. Ты нашёл время для важного."
             color: "#edf1f5"
         }
     }
