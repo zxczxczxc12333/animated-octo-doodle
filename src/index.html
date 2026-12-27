@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b14">
+  <title>NOVA Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><span>NOVA<span class="brand-light">DESK</span></span></div>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Обзор</button>
+      <button class="nav-item" data-view="tasks"><span class="nav-icon">◷</span> Мои задачи <span class="nav-count" id="task-count">0</span></button>
+      <button class="nav-item" data-view="notes"><span class="nav-icon">▤</span> Заметки</button>
+      <div class="side-label tools-label">FOCUS</div>
+      <button class="nav-item" data-view="focus"><span class="nav-icon">◎</span> Фокус-сессия</button>
+      <div class="sidebar-bottom"><div class="profile"><div class="avatar">N</div><div><strong>Твой workspace</strong><small>Личное пространство</small></div><span class="online-dot"></span></div><div class="version">NOVA DESK <span>v1.0.0</span></div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Обзор</b></div><div class="top-actions"><div class="date-pill"><span class="live-dot"></span><span id="today"></span></div><div class="top-avatar">N</div></div></header>
+      <section class="welcome"><div><div class="eyebrow"><span class="sparkle">✦</span> ТВОЁ ПРОСТРАНСТВО ДЛЯ ИДЕЙ</div><h1 id="greeting">Добрый вечер<span class="period">.</span></h1><p>Меньше хаоса. Больше того, что действительно важно.</p></div><div class="welcome-orb"><div class="orb-core"></div><div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div><div class="orb-star">✦</div></div></section>
+      <section class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>Задачи на сегодня</span><span class="stat-icon violet">◷</span></div><div class="stat-number" id="stat-tasks">0</div><div class="stat-foot"><span class="tiny-dot violet-bg"></span> <span id="stat-open">0 активных</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>Выполнено</span><span class="stat-icon mint">✓</span></div><div class="stat-number" id="stat-done">0</div><div class="stat-foot"><span class="tiny-dot mint-bg"></span> Отличный прогресс</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Фокус сегодня</span><span class="stat-icon blue">◎</span></div><div class="stat-number"><span id="focus-minutes">0</span><small> мин</small></div><div class="stat-foot"><span class="tiny-dot blue-bg"></span> Время для важного</div></article>
+      </section>
+      <section class="content-grid">
+        <article class="panel tasks-panel"><div class="panel-heading"><div><div class="eyebrow muted">ТВОЙ ПЛАН</div><h2>Ближайшие задачи</h2></div><button class="text-button" id="all-tasks">Все задачи <span>↗</span></button></div><form id="task-form" class="quick-add"><span>＋</span><input id="task-input" placeholder="Добавить новую задачу..." maxlength="90"><button type="submit">Добавить</button></form><div id="task-list" class="task-list"></div><div id="empty-tasks" class="empty-state"><div class="empty-symbol">✧</div><b>Пока всё чисто</b><span>Добавь первую задачу и начни свой день.</span></div></article>
+        <article class="panel focus-panel"><div class="panel-heading"><div><div class="eyebrow muted">DEEP WORK</div><h2>Время фокуса</h2></div><span class="live-tag"><i></i> READY</span></div><div class="timer-wrap"><svg class="timer-ring" viewBox="0 0 220 220"><circle class="track" cx="110" cy="110" r="96"/><circle class="progress" id="timer-progress" cx="110" cy="110" r="96"/></svg><div class="timer-center"><div class="timer-label" id="timer-mode">ФОКУС</div><div class="timer-value" id="timer">25:00</div><div class="timer-sub">минут для себя</div></div></div><div class="timer-controls"><button class="timer-start" id="timer-toggle">Начать фокус <span>→</span></button><button class="timer-reset" id="timer-reset" title="Сбросить">↺</button></div><div class="timer-presets"><button class="preset selected" data-min="25">25 мин</button><button class="preset" data-min="15">15 мин</button><button class="preset" data-min="5">5 мин</button></div></article>
+      </section>
+      <section class="bottom-grid"><article class="quote-card"><div class="quote-mark">“</div><div><div class="eyebrow">МЫСЛЬ ДНЯ</div><p id="quote">Большие вещи создаются не за один день, а маленькими шагами каждый день.</p><span>— NOVA NOTES</span></div><div class="quote-glow"></div></article><article class="mini-note panel"><div class="panel-heading"><div><div class="eyebrow muted">БЫСТРАЯ МЫСЛЬ</div><h2>Запиши идею</h2></div><span class="note-icon">✎</span></div><textarea id="quick-note" placeholder="Что сейчас у тебя на уме?"></textarea><div class="note-footer"><span id="note-status">Сохраняется автоматически</span><span>⌘ S</span></div></article></section>
+      <footer>Сделано для ясных мыслей <span>✦</span> <b>NOVA DESK</b></footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body></html>
