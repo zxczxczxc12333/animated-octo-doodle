@@ -149,7 +149,7 @@ ApplicationWindow {
                                     Rectangle { width: 184; height: 184; radius: 92; anchors.centerIn: parent; color: "#111626"; border.width: 2; border.color: "#917aff" }
                                     Column { anchors.centerIn: parent; spacing: 5
                                         Text { text: "ФОКУС"; color: "#ac99ff"; font.pixelSize: 9; font.letterSpacing: 2; anchors.horizontalCenter: parent.horizontalCenter }
-                                        Text { text: { let s=desk.remainingSeconds(); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0") }; color: "#f5f3ff"; font.pixelSize: 37; font.bold: true; anchors.horizontalCenter: parent.horizontalCenter }
+                                        Text { text: { let s=desk.remainingSeconds; return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0") }; color: "#f5f3ff"; font.pixelSize: 37; font.bold: true; anchors.horizontalCenter: parent.horizontalCenter }
                                         Text { text: "минут для себя"; color: "#78819b"; font.pixelSize: 9; anchors.horizontalCenter: parent.horizontalCenter }
                                     }
                                 }
@@ -157,7 +157,7 @@ ApplicationWindow {
                                     Repeater { model: [25,15,5]; delegate: Button { text: modelData+" мин"; onClicked: { root.selectedMinutes=modelData; desk.resetTimer(modelData) }; background: Rectangle { radius: 7; color: root.selectedMinutes===modelData ? "#332951" : "#1c2132"; border.color: root.selectedMinutes===modelData ? "#8069e5" : "#30364b" }; contentItem: Text { text: parent.text; color: "#c9c1ee"; font.pixelSize: 9; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter } } }
                                 }
                                 RowLayout { Layout.alignment: Qt.AlignHCenter
-                                    Button { text: desk.timerRunning() ? "Пауза" : "Продолжить"; onClicked: desk.timerRunning() ? desk.pauseTimer() : desk.resumeTimer(); background: Rectangle { radius: 8; color: "#8069e5" }; contentItem: Text { text: parent.text; color: "white"; font.pixelSize: 10; padding: 7 } }
+                                    Button { text: desk.running ? "Пауза" : "Продолжить"; onClicked: desk.timerRunning() ? desk.pauseTimer() : desk.resumeTimer(); background: Rectangle { radius: 8; color: "#8069e5" }; contentItem: Text { text: parent.text; color: "white"; font.pixelSize: 10; padding: 7 } }
                                     Button { text: "Сброс"; onClicked: desk.resetTimer(root.selectedMinutes); background: Rectangle { radius: 8; color: "#252a3b" }; contentItem: Text { text: parent.text; color: "#c8cce0"; font.pixelSize: 10; padding: 7 } }
                                 }
                             }
