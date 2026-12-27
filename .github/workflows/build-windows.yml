@@ -33,7 +33,32 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
           Copy-Item build/NovaDesk.exe package/
-          windeployqt --qmldir qml package/NovaDesk.exe
+          windeployqt --verbose 2 --compiler-runtime --qmldir qml --dir package package/NovaDesk.exe
+
+          # Ensure the Qt QML runtime DLLs are present even if deployment scanning misses them.
+          $qtBin = Split-Path (Get-Command windeployqt).Source
+          $requiredDlls = @(
+            "Qt6Qml.dll",
+            "Qt6QmlModels.dll",
+            "Qt6QmlMeta.dll",
+            "Qt6Quick.dll",
+            "Qt6QuickControls2.dll"
+          )
+          foreach ($dll in $requiredDlls) {
+            $destination = Join-Path "package" $dll
+            $source = Join-Path $qtBin $dll
+            if (-not (Test-Path $destination)) {
+              if (-not (Test-Path $source)) {
+                throw "Required Qt runtime DLL not found: $source"
+              }
+              Copy-Item $source $destination
+            }
+          }
+
+          if (-not (Test-Path "package/Qt6Qml.dll")) {
+            throw "Qt6Qml.dll is missing from the final package."
+          }
+          Get-ChildItem package -Recurse | Select-Object FullName
       - name: Upload Windows application
         uses: actions/upload-artifact@v4
         with:
