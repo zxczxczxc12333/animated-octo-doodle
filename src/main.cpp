@@ -19,6 +19,8 @@ class DeskStore : public QObject {
     Q_PROPERTY(QVariantList tasks READ tasks NOTIFY tasksChanged)
     Q_PROPERTY(QString note READ note WRITE setNote NOTIFY noteChanged)
     Q_PROPERTY(int focusMinutes READ focusMinutes NOTIFY focusMinutesChanged)
+    Q_PROPERTY(bool running READ timerRunning NOTIFY timerChanged)
+    Q_PROPERTY(int remainingSeconds READ remainingSeconds NOTIFY timerChanged)
 public:
     explicit DeskStore(QObject *parent = nullptr) : QObject(parent) {
         const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -84,8 +86,8 @@ public:
     Q_INVOKABLE void pauseTimer() { m_running = false; m_clock.stop(); emit timerChanged(); }
     Q_INVOKABLE void resumeTimer() { if (m_remaining > 0) { m_running = true; m_clock.start(); emit timerChanged(); } }
     Q_INVOKABLE void resetTimer(int minutes) { m_clock.stop(); m_running = false; m_sessionMinutes = minutes; m_remaining = minutes * 60; emit timerChanged(); }
-    Q_INVOKABLE bool timerRunning() const { return m_running; }
-    Q_INVOKABLE int remainingSeconds() const { return m_remaining; }
+    bool timerRunning() const { return m_running; }
+    int remainingSeconds() const { return m_remaining; }
 signals:
     void tasksChanged();
     void noteChanged();
