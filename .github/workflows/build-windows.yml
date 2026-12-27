@@ -11,18 +11,29 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
         with:
-          node-version: 20
-      - name: Install dependencies
-        run: npm install
-      - name: Build Windows installer
-        run: npm run dist
-      - name: Upload installer
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: 'qtshadertools'
+          cache: true
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Deploy Qt runtime
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item build/NovaDesk.exe package/
+          windeployqt --qmldir qml package/NovaDesk.exe
+      - name: Upload Windows application
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-Desk-Windows-Installer
-          path: dist/*.exe
+          name: NOVA-Desk-Windows-x64
+          path: package/
           if-no-files-found: error
           retention-days: 30
