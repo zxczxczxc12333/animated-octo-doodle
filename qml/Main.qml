@@ -5,184 +5,742 @@ import QtQuick.Effects
 
 ApplicationWindow {
     id: root
-    width: 1440; height: 920; minimumWidth: 1050; minimumHeight: 720
+    width: 1440
+    height: 920
+    minimumWidth: 1080
+    minimumHeight: 720
     visible: true
     title: "NOVA Desk"
-    color: "#090b14"
-    property string currentPage: "Обзор"
-    property int selectedMinutes: 25
-    property bool timerActive: false
+    color: "#0b0e13"
 
-    Rectangle { anchors.fill: parent; color: "#090b14" }
+    property string currentPage: "Overview"
+    property int selectedMinutes: 25
+
+    component GlassPanel: Rectangle {
+        radius: 18
+        color: "#b91a2029"
+        border.width: 1
+        border.color: "#35ffffff"
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#c51e2530" }
+            GradientStop { position: 0.55; color: "#a8171d27" }
+            GradientStop { position: 1.0; color: "#b5121720" }
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 1
+            height: 1
+            radius: 1
+            color: "#28ffffff"
+        }
+    }
+
+    component Eyebrow: Text {
+        color: "#87919d"
+        font.family: "Segoe UI"
+        font.pixelSize: 10
+        font.weight: Font.DemiBold
+        font.letterSpacing: 1.5
+    }
+
+    component QuietButton: Button {
+        id: control
+        implicitHeight: 36
+        contentItem: Text {
+            text: control.text
+            color: control.hovered ? "#f5f7fa" : "#c0c7d0"
+            font.family: "Segoe UI"
+            font.pixelSize: 11
+            font.weight: Font.Medium
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Rectangle {
+            radius: 9
+            color: control.down ? "#454050" : control.hovered ? "#303642" : "#202630"
+            border.color: control.hovered ? "#596575" : "#303844"
+        }
+    }
+
     Rectangle {
-        width: 600; height: 600; radius: 300; x: parent.width - 520; y: -300
-        color: "#39266e"; opacity: 0.20
+        anchors.fill: parent
+        color: "#0b0e13"
+    }
+
+    // Restrained ambient light: the panels carry the glass effect, not neon decoration.
+    Rectangle {
+        width: 620
+        height: 620
+        radius: 310
+        x: parent.width - 430
+        y: -360
+        opacity: 0.18
+        color: "#465b79"
         layer.enabled: true
-        layer.effect: MultiEffect { blurEnabled: true; blur: 1.0 }
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blur: 1.0
+            blurMax: 64
+        }
     }
     Rectangle {
-        width: 460; height: 460; radius: 230; x: -250; y: parent.height - 250
-        color: "#124d50"; opacity: 0.13
+        width: 520
+        height: 520
+        radius: 260
+        x: -340
+        y: parent.height - 310
+        opacity: 0.12
+        color: "#5c526f"
         layer.enabled: true
-        layer.effect: MultiEffect { blurEnabled: true; blur: 1.0 }
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blur: 1.0
+            blurMax: 64
+        }
     }
 
     RowLayout {
-        anchors.fill: parent; spacing: 0
+        anchors.fill: parent
+        spacing: 0
+
+        // Sidebar
         Rectangle {
-            Layout.preferredWidth: 245; Layout.fillHeight: true
-            color: "#0d101b"; border.color: "#202437"; border.width: 1
+            Layout.preferredWidth: 238
+            Layout.fillHeight: true
+            color: "#8f11161d"
+            border.color: "#20ffffff"
+            border.width: 1
+
             ColumnLayout {
-                anchors.fill: parent; anchors.margins: 20; spacing: 10
+                anchors.fill: parent
+                anchors.leftMargin: 22
+                anchors.rightMargin: 18
+                anchors.topMargin: 26
+                anchors.bottomMargin: 18
+                spacing: 8
+
                 RowLayout {
-                    Layout.bottomMargin: 46; spacing: 11
+                    Layout.bottomMargin: 42
+                    spacing: 10
                     Rectangle {
-                        width: 31; height: 31; radius: 10
-                        gradient: Gradient { GradientStop { position: 0; color: "#b19aff" } GradientStop { position: 1; color: "#6049c9" } }
-                        Text { anchors.centerIn: parent; text: "✦"; color: "white"; font.pixelSize: 19 }
-                    }
-                    Text { text: "NOVA"; color: "#f4f2ff"; font.pixelSize: 18; font.bold: true; font.letterSpacing: 2 }
-                    Text { text: "DESK"; color: "#888da6"; font.pixelSize: 13; font.letterSpacing: 1 }
-                }
-                Text { text: "WORKSPACE"; color: "#626a84"; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2; Layout.leftMargin: 10 }
-                Repeater {
-                    model: [{name:"Обзор",glyph:"⌂"},{name:"Мои задачи",glyph:"◷"},{name:"Заметки",glyph:"▤"},{name:"Фокус-сессия",glyph:"◎"}]
-                    delegate: Rectangle {
-                        Layout.fillWidth: true; height: 45; radius: 10
-                        color: root.currentPage === modelData.name ? "#27213f" : navMouse.containsMouse ? "#171b2b" : "transparent"
-                        RowLayout { anchors.fill: parent; anchors.leftMargin: 13; spacing: 13
-                            Text { text: modelData.glyph; color: root.currentPage === modelData.name ? "#c5b7ff" : "#8c93aa"; font.pixelSize: 20 }
-                            Text { text: modelData.name; color: root.currentPage === modelData.name ? "#d4caff" : "#9299b0"; font.pixelSize: 13 }
-                            Item { Layout.fillWidth: true }
-                            Text { visible: modelData.name === "Мои задачи"; text: desk.tasks.filter(t => !t.done).length; color: "#a99aff"; font.pixelSize: 11 }
+                        width: 30
+                        height: 30
+                        radius: 9
+                        color: "#d9e2ec"
+                        Text {
+                            anchors.centerIn: parent
+                            text: "N"
+                            color: "#171c24"
+                            font.family: "Segoe UI"
+                            font.pixelSize: 16
+                            font.weight: Font.Bold
                         }
-                        MouseArea { id: navMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.currentPage = modelData.name }
-                        Behavior on color { ColorAnimation { duration: 160 } }
+                    }
+                    Text {
+                        text: "nova"
+                        color: "#edf1f5"
+                        font.family: "Segoe UI"
+                        font.pixelSize: 19
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: -0.5
+                    }
+                    Text {
+                        text: "DESK"
+                        color: "#788391"
+                        font.family: "Segoe UI"
+                        font.pixelSize: 9
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: 1.8
+                        Layout.alignment: Qt.AlignBottom
+                        Layout.bottomMargin: 4
                     }
                 }
-                Item { Layout.fillHeight: true }
-                Rectangle { Layout.fillWidth: true; height: 1; color: "#25293a" }
-                RowLayout { Layout.topMargin: 10
-                    Rectangle { width: 34; height: 34; radius: 11; color: "#7661ce"; Text { anchors.centerIn: parent; text: "N"; color: "white"; font.bold: true } }
-                    ColumnLayout { spacing: 3; Text { text: "Твой workspace"; color: "#e7e8f2"; font.pixelSize: 11; font.bold: true } Text { text: "Личное пространство"; color: "#747c96"; font.pixelSize: 10 } }
+
+                Eyebrow { text: "WORKSPACE"; Layout.leftMargin: 10; Layout.bottomMargin: 8 }
+
+                Repeater {
+                    model: [
+                        { name: "Overview", glyph: "⌂" },
+                        { name: "My tasks", glyph: "☷" },
+                        { name: "Notes", glyph: "▤" },
+                        { name: "Focus", glyph: "◷" }
+                    ]
+                    delegate: Rectangle {
+                        Layout.fillWidth: true
+                        height: 42
+                        radius: 10
+                        color: root.currentPage === modelData.name ? "#343d49" : navMouse.containsMouse ? "#1b222c" : "transparent"
+                        border.color: root.currentPage === modelData.name ? "#354555" : "transparent"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 12
+                            Text {
+                                text: modelData.glyph
+                                color: root.currentPage === modelData.name ? "#e7edf4" : "#8793a1"
+                                font.pixelSize: 17
+                                Layout.preferredWidth: 18
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+                            Text {
+                                text: modelData.name
+                                color: root.currentPage === modelData.name ? "#f0f3f6" : "#a0a9b5"
+                                font.family: "Segoe UI"
+                                font.pixelSize: 12
+                                font.weight: root.currentPage === modelData.name ? Font.DemiBold : Font.Normal
+                            }
+                            Item { Layout.fillWidth: true }
+                            Text {
+                                visible: modelData.name === "My tasks" && desk.tasks.filter(t => !t.done).length > 0
+                                text: desk.tasks.filter(t => !t.done).length
+                                color: "#b5c3d2"
+                                font.pixelSize: 10
+                            }
+                        }
+                        MouseArea {
+                            id: navMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: root.currentPage = modelData.name
+                        }
+                        Behavior on color { ColorAnimation { duration: 130 } }
+                    }
                 }
-                Text { text: "NOVA DESK   v2.0.0"; color: "#59617b"; font.pixelSize: 9; Layout.topMargin: 9 }
+
+                Item { Layout.fillHeight: true }
+
+                GlassPanel {
+                    Layout.fillWidth: true
+                    height: 72
+                    Column {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 13
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 5
+                        Text {
+                            text: "PERSONAL SPACE"
+                            color: "#dce3eb"
+                            font.family: "Segoe UI"
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 0.8
+                        }
+                        Text {
+                            text: "Your work, at your pace."
+                            color: "#8995a3"
+                            font.family: "Segoe UI"
+                            font.pixelSize: 10
+                        }
+                    }
+                }
+                Text {
+                    text: "NOVA DESK  ·  2.1"
+                    color: "#586370"
+                    font.family: "Segoe UI"
+                    font.pixelSize: 9
+                    Layout.topMargin: 8
+                }
             }
         }
 
+        // Main content
         ColumnLayout {
-            Layout.fillWidth: true; Layout.fillHeight: true; spacing: 0
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+
             RowLayout {
-                Layout.fillWidth: true; Layout.preferredHeight: 76
-                Layout.leftMargin: 44; Layout.rightMargin: 44
-                Text { text: "Workspace   /   " + root.currentPage; color: "#9299b0"; font.pixelSize: 12 }
+                Layout.fillWidth: true
+                Layout.preferredHeight: 66
+                Layout.leftMargin: 38
+                Layout.rightMargin: 38
+                Text {
+                    text: "Workspace   /   " + root.currentPage
+                    color: "#8994a1"
+                    font.family: "Segoe UI"
+                    font.pixelSize: 11
+                }
                 Item { Layout.fillWidth: true }
-                Rectangle { radius: 18; color: "#171b29"; border.color: "#282d40"; width: 150; height: 34
-                    Text { anchors.centerIn: parent; text: "●   " + Qt.formatDate(new Date(), "dd MMMM yyyy"); color: "#b4bad0"; font.pixelSize: 10 }
+                Text {
+                    text: Qt.formatDate(new Date(), "dddd, d MMMM")
+                    color: "#9da8b4"
+                    font.family: "Segoe UI"
+                    font.pixelSize: 11
+                }
+                Rectangle {
+                    width: 30
+                    height: 30
+                    radius: 15
+                    color: "#27313c"
+                    border.color: "#526171"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "N"
+                        color: "#e5ebf1"
+                        font.family: "Segoe UI"
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                    }
                 }
             }
-            Rectangle { Layout.fillWidth: true; height: 1; color: "#202437" }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: "#1d2731"
+            }
+
             Flickable {
-                Layout.fillWidth: true; Layout.fillHeight: true; clip: true
-                contentWidth: width; contentHeight: pageColumn.implicitHeight + 70
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                contentWidth: width
+                contentHeight: contentColumn.implicitHeight + 60
+
                 ColumnLayout {
-                    id: pageColumn; width: parent.width - 88; anchors.horizontalCenter: parent.horizontalCenter; spacing: 17
-                    Item { Layout.fillWidth: true; height: 155
+                    id: contentColumn
+                    width: parent.width - 76
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 18
+
+                    Item {
+                        Layout.fillWidth: true
+                        height: 142
                         Column {
-                            anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; spacing: 10
-                            Text { text: "✦  ТВОЁ ПРОСТРАНСТВО ДЛЯ ИДЕЙ"; color: "#aa95ff"; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
-                            Text { text: (new Date().getHours() < 12 ? "Доброе утро" : new Date().getHours() < 18 ? "Добрый день" : "Добрый вечер") + "."; color: "#f5f4ff"; font.pixelSize: 38; font.bold: true; font.letterSpacing: -1 }
-                            Text { text: "Меньше хаоса. Больше того, что действительно важно."; color: "#858da7"; font.pixelSize: 13 }
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 9
+                            Eyebrow { text: Qt.formatDate(new Date(), "dddd  ·  d MMMM yyyy").toUpperCase() }
+                            Text {
+                                text: "Make room for good work."
+                                color: "#f0f3f6"
+                                font.family: "Segoe UI"
+                                font.pixelSize: 31
+                                font.weight: Font.DemiBold
+                                font.letterSpacing: -1.1
+                            }
+                            Text {
+                                text: "A quieter place to think, plan and get things done."
+                                color: "#929eaa"
+                                font.family: "Segoe UI"
+                                font.pixelSize: 12
+                            }
                         }
-                        Rectangle { width: 112; height: 112; radius: 56; anchors.right: parent.right; anchors.rightMargin: 70; anchors.verticalCenter: parent.verticalCenter
-                            gradient: Gradient { GradientStop { position: 0; color: "#b5a2ff" } GradientStop { position: 0.5; color: "#765de0" } GradientStop { position: 1; color: "#30245e" } }
-                            opacity: 0.9
-                            Rectangle { width: 148; height: 66; radius: 74; anchors.centerIn: parent; color: "transparent"; border.color: "#a18bff"; opacity: 0.5; rotation: 35 }
-                            SequentialAnimation on scale { loops: Animation.Infinite; NumberAnimation { to: 1.06; duration: 1800 } NumberAnimation { to: 1; duration: 1800 } }
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 1
+                            height: 72
+                            color: "#536170"
+                            opacity: 0.55
                         }
                     }
+
                     GridLayout {
-                        Layout.fillWidth: true; columns: 3; columnSpacing: 14
+                        Layout.fillWidth: true
+                        columns: 3
+                        columnSpacing: 12
                         Repeater {
-                            model: [{label:"Задачи",value:desk.tasks.length,sub:"В твоём списке",tone:"#a995ff",symbol:"◷"},{label:"Выполнено",value:desk.tasks.filter(t=>t.done).length,sub:"Отличный прогресс",tone:"#65dfbd",symbol:"✓"},{label:"Фокус сегодня",value:desk.focusMinutes+" мин",sub:"Время для важного",tone:"#7ebaff",symbol:"◎"}]
-                            delegate: Rectangle {
-                                Layout.fillWidth: true; Layout.preferredHeight: 112; radius: 15; color: "#151a2a"; border.color: "#292e42"
-                                ColumnLayout { anchors.fill: parent; anchors.margins: 17; spacing: 7
-                                    RowLayout { Layout.fillWidth: true; Text { text: modelData.label; color: "#9ba2b8"; font.pixelSize: 11 } Item { Layout.fillWidth: true } Text { text: modelData.symbol; color: modelData.tone; font.pixelSize: 17 } }
-                                    Text { text: modelData.value; color: "#f4f3ff"; font.pixelSize: 27; font.bold: true }
-                                    Text { text: modelData.sub; color: "#78819b"; font.pixelSize: 9 }
+                            model: [
+                                { label: "OPEN TASKS", value: desk.tasks.filter(t => !t.done).length, note: "Things still in motion" },
+                                { label: "COMPLETED", value: desk.tasks.filter(t => t.done).length, note: "Small wins add up" },
+                                { label: "FOCUS TIME", value: desk.focusMinutes + " min", note: "Time spent with intention" }
+                            ]
+                            delegate: GlassPanel {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 104
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 16
+                                    spacing: 6
+                                    Eyebrow { text: modelData.label }
+                                    Text {
+                                        text: modelData.value
+                                        color: "#f0f3f6"
+                                        font.family: "Segoe UI"
+                                        font.pixelSize: 25
+                                        font.weight: Font.DemiBold
+                                    }
+                                    Text {
+                                        text: modelData.note
+                                        color: "#8793a0"
+                                        font.family: "Segoe UI"
+                                        font.pixelSize: 10
+                                    }
                                 }
                             }
                         }
                     }
+
                     GridLayout {
-                        Layout.fillWidth: true; columns: 2; columnSpacing: 14; rowSpacing: 14
-                        Rectangle {
-                            Layout.fillWidth: true; Layout.preferredHeight: 350; radius: 15; color: "#151a2a"; border.color: "#292e42"
-                            ColumnLayout { anchors.fill: parent; anchors.margins: 20; spacing: 13
-                                RowLayout { Layout.fillWidth: true; Text { text: "ТВОЙ ПЛАН"; color: "#858da8"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 2 } Item { Layout.fillWidth: true } Text { text: "Ближайшие задачи"; color: "#f0effa"; font.pixelSize: 16; font.bold: true } }
+                        Layout.fillWidth: true
+                        columns: 2
+                        columnSpacing: 12
+                        rowSpacing: 12
+
+                        GlassPanel {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 356
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 18
+                                spacing: 12
                                 RowLayout {
-                                    Layout.fillWidth: true; spacing: 8
-                                    TextField { id: taskInput; Layout.fillWidth: true; placeholderText: "Добавить новую задачу..."; color: "white"; font.pixelSize: 11; background: Rectangle { radius: 8; color: "#0d1120"; border.color: "#30364d" } onAccepted: { desk.addTask(text); text = "" } }
-                                    Button { text: "Добавить"; onClicked: { desk.addTask(taskInput.text); taskInput.text = "" } background: Rectangle { radius: 8; color: "#8069e5" } contentItem: Text { text: parent.text; color: "white"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter } }
+                                    Layout.fillWidth: true
+                                    ColumnLayout {
+                                        spacing: 3
+                                        Text {
+                                            text: "Tasks"
+                                            color: "#edf1f5"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 15
+                                            font.weight: Font.DemiBold
+                                        }
+                                        Text {
+                                            text: "Keep the next step visible."
+                                            color: "#85919e"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 10
+                                        }
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    Text {
+                                        text: desk.tasks.length + " total"
+                                        color: "#8c98a5"
+                                        font.family: "Segoe UI"
+                                        font.pixelSize: 10
+                                    }
                                 }
-                                ListView {
-                                    Layout.fillWidth: true; Layout.fillHeight: true; clip: true; model: desk.tasks; spacing: 3
-                                    delegate: Rectangle {
-                                        width: ListView.view.width; height: 39; radius: 7; color: "#ffffff05"
-                                        RowLayout { anchors.fill: parent; anchors.leftMargin: 9; anchors.rightMargin: 9
-                                            CheckBox { checked: modelData.done; onToggled: desk.toggleTask(modelData.id) }
-                                            Text { text: modelData.text; color: modelData.done ? "#6c748e" : "#d6d8e7"; font.pixelSize: 11; Layout.fillWidth: true; elide: Text.ElideRight; font.strikeout: modelData.done }
-                                            ToolButton { text: "×"; onClicked: desk.deleteTask(modelData.id); contentItem: Text { text: parent.text; color: "#7e86a0"; font.pixelSize: 18 } }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    TextField {
+                                        id: taskInput
+                                        Layout.fillWidth: true
+                                        implicitHeight: 37
+                                        placeholderText: "Add a task..."
+                                        color: "#edf1f5"
+                                        placeholderTextColor: "#697582"
+                                        font.family: "Segoe UI"
+                                        font.pixelSize: 11
+                                        leftPadding: 12
+                                        background: Rectangle {
+                                            radius: 9
+                                            color: "#7d0e141b"
+                                            border.color: taskInput.activeFocus ? "#71869b" : "#35414e"
+                                        }
+                                        onAccepted: {
+                                            desk.addTask(text)
+                                            text = ""
+                                        }
+                                    }
+                                    Button {
+                                        text: "Add"
+                                        onClicked: {
+                                            desk.addTask(taskInput.text)
+                                            taskInput.text = ""
+                                        }
+                                        contentItem: Text {
+                                            text: "Add"
+                                            color: "#101820"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 11
+                                            font.weight: Font.DemiBold
+                                            horizontalAlignment: Text.AlignHCenter
+                                            verticalAlignment: Text.AlignVCenter
+                                        }
+                                        background: Rectangle {
+                                            radius: 9
+                                            color: "#d4dde5"
                                         }
                                     }
                                 }
-                                Text { visible: desk.tasks.length === 0; text: "Пока всё чисто — добавь первую задачу ✧"; color: "#78819b"; font.pixelSize: 10; Layout.alignment: Qt.AlignHCenter }
-                            }
-                        }
-                        Rectangle {
-                            Layout.fillWidth: true; Layout.preferredHeight: 350; radius: 15; color: "#151a2a"; border.color: "#292e42"
-                            ColumnLayout { anchors.fill: parent; anchors.margins: 20; spacing: 10
-                                RowLayout { Layout.fillWidth: true; Text { text: "DEEP WORK"; color: "#858da8"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 2 } Item { Layout.fillWidth: true } Text { text: "● READY"; color: "#65dfbd"; font.pixelSize: 9 } }
-                                Item { Layout.fillHeight: true; Layout.fillWidth: true
-                                    Rectangle { width: 204; height: 204; radius: 102; anchors.centerIn: parent; color: "transparent"; border.width: 5; border.color: "#292d42" }
-                                    Rectangle { width: 184; height: 184; radius: 92; anchors.centerIn: parent; color: "#111626"; border.width: 2; border.color: "#917aff" }
-                                    Column { anchors.centerIn: parent; spacing: 5
-                                        Text { text: "ФОКУС"; color: "#ac99ff"; font.pixelSize: 9; font.letterSpacing: 2; anchors.horizontalCenter: parent.horizontalCenter }
-                                        Text { text: { let s=desk.remainingSeconds; return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0") } color: "#f5f3ff"; font.pixelSize: 37; font.bold: true; anchors.horizontalCenter: parent.horizontalCenter }
-                                        Text { text: "минут для себя"; color: "#78819b"; font.pixelSize: 9; anchors.horizontalCenter: parent.horizontalCenter }
+                                ListView {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    clip: true
+                                    model: desk.tasks
+                                    spacing: 4
+                                    delegate: Rectangle {
+                                        width: ListView.view.width
+                                        height: 39
+                                        radius: 8
+                                        color: taskHover.containsMouse ? "#252e38" : "#441c2530"
+                                        RowLayout {
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 8
+                                            anchors.rightMargin: 7
+                                            CheckBox {
+                                                checked: modelData.done
+                                                onToggled: desk.toggleTask(modelData.id)
+                                            }
+                                            Text {
+                                                text: modelData.text
+                                                color: modelData.done ? "#687583" : "#d6dde4"
+                                                font.family: "Segoe UI"
+                                                font.pixelSize: 11
+                                                Layout.fillWidth: true
+                                                elide: Text.ElideRight
+                                                font.strikeout: modelData.done
+                                            }
+                                            ToolButton {
+                                                text: "×"
+                                                onClicked: desk.deleteTask(modelData.id)
+                                                contentItem: Text {
+                                                    text: "×"
+                                                    color: "#8793a0"
+                                                    font.pixelSize: 17
+                                                    horizontalAlignment: Text.AlignHCenter
+                                                    verticalAlignment: Text.AlignVCenter
+                                                }
+                                            }
+                                        }
+                                        MouseArea {
+                                            id: taskHover
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            z: -1
+                                        }
                                     }
                                 }
-                                RowLayout { Layout.alignment: Qt.AlignHCenter
-                                    Repeater { model: [25,15,5]; delegate: Button { text: modelData+" мин"; onClicked: { root.selectedMinutes=modelData; desk.resetTimer(modelData) } background: Rectangle { radius: 7; color: root.selectedMinutes===modelData ? "#332951" : "#1c2132"; border.color: root.selectedMinutes===modelData ? "#8069e5" : "#30364b" } contentItem: Text { text: parent.text; color: "#c9c1ee"; font.pixelSize: 9; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter } } }
+                                Text {
+                                    visible: desk.tasks.length === 0
+                                    text: "Nothing here yet. Add one small next step."
+                                    color: "#7f8b98"
+                                    font.family: "Segoe UI"
+                                    font.pixelSize: 10
+                                    Layout.alignment: Qt.AlignHCenter
                                 }
-                                RowLayout { Layout.alignment: Qt.AlignHCenter
-                                    Button { text: desk.running ? "Пауза" : "Продолжить"; onClicked: desk.running ? desk.pauseTimer() : desk.resumeTimer(); background: Rectangle { radius: 8; color: "#8069e5" } contentItem: Text { text: parent.text; color: "white"; font.pixelSize: 10; padding: 7 } }
-                                    Button { text: "Сброс"; onClicked: desk.resetTimer(root.selectedMinutes); background: Rectangle { radius: 8; color: "#252a3b" } contentItem: Text { text: parent.text; color: "#c8cce0"; font.pixelSize: 10; padding: 7 } }
+                            }
+                        }
+
+                        GlassPanel {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 356
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 18
+                                spacing: 10
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    ColumnLayout {
+                                        spacing: 3
+                                        Text {
+                                            text: "Focus"
+                                            color: "#edf1f5"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 15
+                                            font.weight: Font.DemiBold
+                                        }
+                                        Text {
+                                            text: "One thing at a time."
+                                            color: "#85919e"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 10
+                                        }
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    Rectangle {
+                                        radius: 10
+                                        color: desk.running ? "#263e37" : "#252d36"
+                                        border.color: desk.running ? "#456c5e" : "#3c4855"
+                                        width: 64
+                                        height: 24
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: desk.running ? "RUNNING" : "READY"
+                                            color: desk.running ? "#a5d4bd" : "#a6b1bc"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 8
+                                            font.weight: Font.DemiBold
+                                        }
+                                    }
+                                }
+                                Item {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    Rectangle {
+                                        width: 190
+                                        height: 190
+                                        radius: 95
+                                        anchors.centerIn: parent
+                                        color: "#33151d26"
+                                        border.width: 1
+                                        border.color: "#4b6478"
+                                    }
+                                    Rectangle {
+                                        width: 174
+                                        height: 174
+                                        radius: 87
+                                        anchors.centerIn: parent
+                                        color: "#331b2530"
+                                        border.width: 1
+                                        border.color: "#527a91"
+                                    }
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 5
+                                        Text {
+                                            text: "TIME TO FOCUS"
+                                            color: "#9aa9b6"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 8
+                                            font.letterSpacing: 1.4
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                        }
+                                        Text {
+                                            text: {
+                                                let s = desk.remainingSeconds
+                                                return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")
+                                            }
+                                            color: "#f0f3f6"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 35
+                                            font.weight: Font.Light
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                        }
+                                        Text {
+                                            text: "stay with it"
+                                            color: "#8795a2"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 9
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                        }
+                                    }
+                                }
+                                RowLayout {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    spacing: 6
+                                    Repeater {
+                                        model: [25, 15, 5]
+                                        delegate: Button {
+                                            text: modelData + " min"
+                                            onClicked: {
+                                                root.selectedMinutes = modelData
+                                                desk.resetTimer(modelData)
+                                            }
+                                            contentItem: Text {
+                                                text: parent.text
+                                                color: root.selectedMinutes === modelData ? "#edf2f6" : "#9ca8b4"
+                                                font.family: "Segoe UI"
+                                                font.pixelSize: 9
+                                                horizontalAlignment: Text.AlignHCenter
+                                                verticalAlignment: Text.AlignVCenter
+                                            }
+                                            background: Rectangle {
+                                                radius: 8
+                                                color: root.selectedMinutes === modelData ? "#3a4857" : "#202832"
+                                                border.color: root.selectedMinutes === modelData ? "#64798d" : "#34404c"
+                                            }
+                                        }
+                                    }
+                                }
+                                RowLayout {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    Button {
+                                        text: desk.running ? "Pause" : "Start"
+                                        onClicked: desk.running ? desk.pauseTimer() : desk.resumeTimer()
+                                        contentItem: Text {
+                                            text: parent.text
+                                            color: "#101820"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 10
+                                            font.weight: Font.DemiBold
+                                            horizontalAlignment: Text.AlignHCenter
+                                            verticalAlignment: Text.AlignVCenter
+                                        }
+                                        background: Rectangle {
+                                            radius: 8
+                                            color: "#d4dde5"
+                                        }
+                                    }
+                                    QuietButton {
+                                        text: "Reset"
+                                        onClicked: desk.resetTimer(root.selectedMinutes)
+                                    }
                                 }
                             }
                         }
                     }
-                    Rectangle {
-                        Layout.fillWidth: true; Layout.preferredHeight: 155; radius: 15; color: "#1d1932"; border.color: "#3a315d"
-                        ColumnLayout { anchors.fill: parent; anchors.margins: 20; spacing: 8
-                            Text { text: "БЫСТРАЯ МЫСЛЬ"; color: "#a995ff"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 2 }
-                            TextArea { Layout.fillWidth: true; Layout.fillHeight: true; text: desk.note; placeholderText: "Что сейчас у тебя на уме?"; color: "#e9e5ff"; wrapMode: TextEdit.Wrap; font.pixelSize: 12; background: Rectangle { color: "transparent" } onTextChanged: desk.note = text }
-                            Text { text: "Заметки сохраняются на этом компьютере"; color: "#77728f"; font.pixelSize: 9 }
+
+                    GlassPanel {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 148
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 18
+                            spacing: 7
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Text {
+                                    text: "Quick note"
+                                    color: "#edf1f5"
+                                    font.family: "Segoe UI"
+                                    font.pixelSize: 14
+                                    font.weight: Font.DemiBold
+                                }
+                                Item { Layout.fillWidth: true }
+                                Text {
+                                    text: "SAVED LOCALLY"
+                                    color: "#84919e"
+                                    font.family: "Segoe UI"
+                                    font.pixelSize: 8
+                                    font.letterSpacing: 1
+                                }
+                            }
+                            TextArea {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                text: desk.note
+                                placeholderText: "Leave a thought here..."
+                                color: "#dce3e9"
+                                placeholderTextColor: "#697582"
+                                wrapMode: TextEdit.Wrap
+                                font.family: "Segoe UI"
+                                font.pixelSize: 11
+                                background: Rectangle {
+                                    color: "#44131a22"
+                                    radius: 8
+                                }
+                                onTextChanged: desk.note = text
+                            }
                         }
                     }
-                    Text { text: "Сделано для ясных мыслей   ✦   NOVA DESK"; color: "#626a84"; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 5; Layout.bottomMargin: 20 }
+
+                    Text {
+                        text: "NOVA DESK  /  A LITTLE MORE SPACE TO THINK"
+                        color: "#5d6976"
+                        font.family: "Segoe UI"
+                        font.pixelSize: 8
+                        font.letterSpacing: 1.2
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.topMargin: 2
+                        Layout.bottomMargin: 18
+                    }
                 }
             }
         }
     }
+
     Connections {
         target: desk
         function onTimerFinished() { timerDone.open() }
     }
+
     Dialog {
-        id: timerDone; anchors.centerIn: parent; title: "Сессия завершена"; modal: true
+        id: timerDone
+        anchors.centerIn: parent
+        title: "Session complete"
+        modal: true
         standardButtons: Dialog.Ok
-        Text { text: "Отличная работа! Ты уделил время важному."; color: "#f3f1ff" }
+        Text {
+            text: "Good work. You made time for what matters."
+            color: "#edf1f5"
+        }
     }
 }
